@@ -40,7 +40,7 @@ lf.add_origin(
 n_rows_1 = 100
 ch_depth_1 = lf.add_channel(
     'DEPTH',
-    data=np.arange(n_rows_1),
+    data=np.arange(n_rows_1, dtype=np.float64),
     units=enums.Unit.METER
 )
 ch_rpm_1 = lf.add_channel(
@@ -62,7 +62,7 @@ frame1 = lf.add_frame(
 n_rows_2 = 200
 ch_depth_2 = lf.add_channel(
     'DEPTH',
-    data=np.arange(n_rows_2),
+    data=np.arange(n_rows_2, dtype=np.float64),
     units=enums.Unit.METER
 )
 ch_rpm_2 = lf.add_channel(
@@ -71,7 +71,7 @@ ch_rpm_2 = lf.add_channel(
 )
 ch_amp_2 = lf.add_channel(
     "AMPLITUDE",
-    data=np.arange(n_rows_2 * 5).reshape(n_rows_2, 5) % 6
+    data=(np.arange(n_rows_2 * 5).reshape(n_rows_2, 5) % 6).astype(np.uint8)
 )
 frame2 = lf.add_frame(
     "FRAME2",
