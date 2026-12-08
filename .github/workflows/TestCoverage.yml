@@ -6,28 +6,21 @@ jobs:
   coverage:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - name: Set up conda environment
+        uses: ./.github/actions/setup-conda-env
         with:
-          python-version: "3.11"
-      - name: Install dependencies
-        run: |
-          C:\Miniconda\condabin\conda.bat update -n base -c defaults conda
-          C:\Miniconda\condabin\conda.bat config --add channels conda-forge
-          C:\Miniconda\condabin\conda.bat config --set channel_priority strict
-          C:\Miniconda\condabin\conda.bat env update --file environment.yaml --name base
-          C:\Miniconda\condabin\conda.bat activate base
-          C:\Miniconda\condabin\conda.bat install coverage
-          C:\Miniconda\condabin\conda.bat init powershell
+          python-version: "3.13"
       - id: check-coverage
         name: Check coverage
         run: |
-          # Activate the testenv environment
-          C:\Miniconda\condabin\conda.bat activate base
-          C:\Miniconda\condabin\conda.bat list
-          coverage run -m pytest
-          echo "pcov=$(coverage report --format total)" | Out-File -FilePath $env:GITHUB_ENV -Append
+          $conda = "$env:CONDA\condabin\conda.bat"
+          & $conda install --yes --name dlis-writer coverage
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $conda run --name dlis-writer --no-capture-output coverage run -m pytest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $pcov = & $conda run --name dlis-writer coverage report --format total
+          echo "pcov=$pcov" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Create badge
         uses: schneegans/dynamic-badges-action@v1.7.0
         with:

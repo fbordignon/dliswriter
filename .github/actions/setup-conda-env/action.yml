@@ -1,0 +1,32 @@
+name: Set up conda environment
+description: >
+  Create the 'dlis-writer' conda environment from environment.yaml, with a fixed Python version.
+  Run commands in it with: conda run --name dlis-writer --no-capture-output <command>
+  ($env:CONDA\condabin\conda.bat on Windows runners).
+
+inputs:
+  python-version:
+    description: Python version (major.minor) to install in the environment
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Create conda environment with Python ${{ inputs.python-version }}
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $conda = "$env:CONDA\condabin\conda.bat"
+        & $conda config --add channels conda-forge
+        & $conda config --set channel_priority strict
+        & $conda create --yes --name dlis-writer "python=${{ inputs.python-version }}"
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+        # keep the Python version fixed when installing the dependencies listed in environment.yaml
+        Set-Content -Path "$env:CONDA\envs\dlis-writer\conda-meta\pinned" -Value "python ${{ inputs.python-version }}.*"
+        & $conda env update --name dlis-writer --file environment.yaml
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+        & $conda list --name dlis-writer
+        & $conda run --name dlis-writer --no-capture-output python -c "import sys; print(sys.version); assert '%d.%d' % sys.version_info[:2] == '${{ inputs.python-version }}', 'wrong Python version'"
+        if ($LASTEXITCODE) { exit $LASTEXITCODE }
