@@ -10,7 +10,7 @@ from tests.common import load_dlis
 def _reference_encoding(row: np.void) -> bytes:
     """Encode a structured row the way the original, per-slot implementation did (for native little-endian data)."""
 
-    return b''.join(s.byteswap().tobytes() for s in row)
+    return b''.join(np.asarray(row[name]).byteswap().tobytes() for name in row.dtype.names or ())
 
 
 def _make_array(dtype: np.dtype, n: int = 5) -> np.ndarray:
