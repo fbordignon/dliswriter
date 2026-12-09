@@ -6,28 +6,17 @@ jobs:
 
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
-      - uses: actions/checkout@v3
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+      - uses: actions/checkout@v4
+      - name: Set up conda environment with Python ${{ matrix.python-version }}
+        uses: ./.github/actions/setup-conda-env
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
-        run: |
-          C:\Miniconda\condabin\conda.bat update -n base -c defaults conda
-          C:\Miniconda\condabin\conda.bat config --add channels conda-forge
-          C:\Miniconda\condabin\conda.bat config --set channel_priority strict
-          C:\Miniconda\condabin\conda.bat env update --file environment.yaml --name base
-          C:\Miniconda\condabin\conda.bat activate base
-          C:\Miniconda\condabin\conda.bat list
-          C:\Miniconda\condabin\conda.bat init powershell
       - name: Test with pytest
         run: |
-          # Activate the testenv environment
-          C:\Miniconda\condabin\conda.bat activate base
-          C:\Miniconda\condabin\conda.bat list
-          pytest
-      
+          & "$env:CONDA\condabin\conda.bat" run --name dlis-writer --no-capture-output python -m pytest
+          exit $LASTEXITCODE
